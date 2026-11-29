@@ -299,15 +299,38 @@ local function restoreSettings()
 end
 on(gui.Destroying,restoreSettings)
 
-local selected=make("TextButton",nav,{Name="Settings",Size=UDim2.new(1,-2,0,35),
+local homeTab=make("TextButton",nav,{Name="Home",LayoutOrder=1,Size=UDim2.new(1,-2,0,35),
     BackgroundColor3=C.surface,BackgroundTransparency=.38,Text="",AutoButtonColor=false,BorderSizePixel=0})
-round(selected,6); stroke(selected,.72)
-local gear=label(selected,"⚙",UDim2.fromOffset(11,0),UDim2.fromOffset(24,35),19,C.accent)
+round(homeTab,6); stroke(homeTab,.72)
+label(homeTab,"⌂",UDim2.fromOffset(11,0),UDim2.fromOffset(24,35),19,C.accent,UI_FONTS.Medium)
+label(homeTab,"Home",UDim2.fromOffset(40,0),UDim2.new(1,-45,1,0),12,C.text,UI_FONTS.Regular)
+local settingsTab=make("TextButton",nav,{Name="Settings",LayoutOrder=2,Size=UDim2.new(1,-2,0,35),
+    BackgroundColor3=C.surface,BackgroundTransparency=1,Text="",AutoButtonColor=false,BorderSizePixel=0})
+round(settingsTab,6); stroke(settingsTab,.72)
+local gear=label(settingsTab,"⚙",UDim2.fromOffset(11,0),UDim2.fromOffset(24,35),19,C.muted)
 gear.Font=Enum.Font.BuilderSans
-label(selected,"Settings",UDim2.fromOffset(40,0),UDim2.new(1,-45,1,0),12,C.text,UI_FONTS.Regular)
-local heading=label(header,"Settings",UDim2.fromOffset(242,6),UDim2.new(1,-390,0,48),13,C.text,UI_FONTS.Medium)
+label(settingsTab,"Settings",UDim2.fromOffset(40,0),UDim2.new(1,-45,1,0),12,C.muted,UI_FONTS.Regular)
+local heading=label(header,"Home",UDim2.fromOffset(242,6),UDim2.new(1,-390,0,48),13,C.text,UI_FONTS.Medium)
 heading.ZIndex=2
 content.ClipsDescendants=true
+local homePage=frame(content,"HomePage",UDim2.fromScale(0,0),UDim2.fromScale(1,1),C.dark,1)
+local welcome=frame(homePage,"WelcomeCard",UDim2.fromOffset(10,10),UDim2.new(1,-20,0,150),C.surface,.58)
+round(welcome,8); stroke(welcome,.65)
+make("UIGradient",welcome,{Color=ColorSequence.new(C.purple,Color3.fromRGB(22,20,29)),Rotation=20})
+label(welcome,"DULCAN HUB",UDim2.fromOffset(18,16),UDim2.new(1,-36,0,18),11,C.accent,UI_FONTS.Medium)
+local welcomeTitle=label(welcome,"Welcome, "..player.DisplayName,UDim2.fromOffset(18,43),UDim2.new(1,-36,0,34),22,C.text,UI_FONTS.SemiBold)
+welcomeTitle.TextTruncate=Enum.TextTruncate.AtEnd
+local welcomeText=label(welcome,"Your interface is ready. Use the tabs to explore your hub.",UDim2.fromOffset(18,82),UDim2.new(1,-36,0,42),12,C.muted)
+welcomeText.TextWrapped=true
+local infoCard=frame(homePage,"InfoCard",UDim2.fromOffset(10,172),UDim2.new(1,-20,0,86),C.surface,.72)
+round(infoCard,7); stroke(infoCard,.68)
+label(infoCard,"CURRENT EXPERIENCE",UDim2.fromOffset(14,11),UDim2.new(1,-28,0,16),10,C.muted,UI_FONTS.Medium)
+local homeExperience=label(infoCard,game.Name,UDim2.fromOffset(14,34),UDim2.new(1,-28,0,29),15,C.text,UI_FONTS.Medium)
+homeExperience.TextTruncate=Enum.TextTruncate.AtEnd
+local versionCard=frame(homePage,"VersionCard",UDim2.fromOffset(10,270),UDim2.new(1,-20,0,74),C.surface,.72)
+round(versionCard,7); stroke(versionCard,.68)
+label(versionCard,"HUB VERSION",UDim2.fromOffset(14,9),UDim2.new(1,-28,0,16),10,C.muted,UI_FONTS.Medium)
+label(versionCard,"Dulcan Hub  •  v"..VERSION,UDim2.fromOffset(14,31),UDim2.new(1,-28,0,26),14,C.text,UI_FONTS.Medium)
 local scroll=make("ScrollingFrame",content,{Name="SettingsPage",Size=UDim2.fromScale(1,1),
     CanvasSize=UDim2.fromOffset(0,0),BackgroundTransparency=1,BorderSizePixel=0,
     ScrollBarThickness=3,ScrollBarImageColor3=C.muted,ScrollingDirection=Enum.ScrollingDirection.Y})
@@ -518,6 +541,7 @@ task.spawn(function()
     local ok,info=pcall(function() return MarketplaceService:GetProductInfo(game.PlaceId,Enum.InfoType.Asset) end)
     if alive and ok and info and info.Name then
         experience.Text=info.Name
+        homeExperience.Text=info.Name
     end
 end)
 
@@ -570,6 +594,20 @@ end)
 on(UIS.InputEnded,function(i)
     if i==startInput then mode=nil; startInput=nil end
 end)
+
+-- Page navigation; Home is always the first tab.
+local function showPage(page)
+    local isHome=page=="Home"
+    homePage.Visible=isHome
+    scroll.Visible=not isHome
+    heading.Text=isHome and "Home" or "Settings"
+    homeTab.BackgroundTransparency=isHome and .38 or 1
+    settingsTab.BackgroundTransparency=isHome and 1 or .38
+    gear.TextColor3=isHome and C.muted or C.accent
+end
+on(homeTab.Activated,function() showPage("Home") end)
+on(settingsTab.Activated,function() showPage("Settings") end)
+showPage("Home")
 
 -- Visibility and cleanup.
 local open=true
